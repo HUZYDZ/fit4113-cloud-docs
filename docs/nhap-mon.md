@@ -1,6 +1,6 @@
 # Điện toán đám mây là gì?
 
-Tuần thi, cả lớp mở tài liệu cùng lúc. Sang kỳ nghỉ, số lượt truy cập giảm mạnh. Nếu tự mua máy chủ, bộ môn phải chọn cấu hình đủ cho giờ cao điểm và vẫn bảo trì máy khi ít người dùng. Với điện toán đám mây, bộ môn có thể thuê tài nguyên qua mạng theo nhu cầu.
+Kỳ kiểm tra, cả lớp mở tài liệu cùng lúc. Sang kỳ nghỉ, số lượt truy cập giảm mạnh. Nếu tự mua máy chủ, bộ môn phải chọn cấu hình đủ cho giờ cao điểm và vẫn bảo trì máy khi ít người dùng. Với điện toán đám mây, bộ môn có thể thuê tài nguyên qua mạng theo nhu cầu.
 
 ## Năm đặc tính cốt lõi
 
@@ -17,6 +17,10 @@ Theo NIST, một dịch vụ đám mây có năm đặc tính. Hãy thử nhận
 ## Áp dụng cho CloudNote
 
 Khi bạn mở một bài học, trình duyệt nhận HTML, CSS và JavaScript đã tạo sẵn. Việc tìm kiếm chạy trên thiết bị của bạn. Hệ thống không cần khởi động một máy ảo riêng cho từng sinh viên.
+
+## Ước tính lượng dữ liệu truyền
+
+Nếu 200 sinh viên cùng tải một tài liệu 3 MB đúng một lần, tổng dữ liệu của tệp là 200 × 3 MB = 600 MB. Phép tính này chưa tính các yêu cầu khác trên trang. Nếu một nửa lớp đã có bản lưu hợp lệ và không phải tải lại tệp, lượng dữ liệu của tệp cần truyền còn 300 MB.
 
 ## Câu hỏi tình huống
 
