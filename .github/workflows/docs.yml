@@ -1,0 +1,93 @@
+name: CloudNote
+on:
+  push:
+    branches: [main, staging]
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, closed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docs-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  verify:
+    name: Verify docs
+    if: github.event.action != 'closed'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: python -m pip install -r requirements.txt
+      - name: Vietnamese spelling
+        run: python scripts/spell.py
+      - name: Build MkDocs
+        run: python -m mkdocs build --strict
+      - name: Check links, anchors, images and search
+        run: |
+          python scripts/check.py
+          node --check docs/assets/app.js
+          python scripts/regression.py
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: website
+          path: site/
+          if-no-files-found: error
+          retention-days: 3
+
+  deploy:
+    name: Azure deploy
+    needs: verify
+    if: >-
+      vars.AZURE_READY == 'true' &&
+      ((github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) ||
+       (github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/staging')))
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: website
+          path: site
+      - name: Upload prebuilt website
+        id: publish
+        uses: Azure/static-web-apps-deploy@4d27395796ac319302594769cfe812bd207490b1 # v1
+        with:
+          azure_static_web_apps_api_token: ${{ secrets[vars.SWA_SECRET_NAME || 'AZURE_STATIC_WEB_APPS_API_TOKEN'] }}
+          action: upload
+          app_location: site
+          api_location: ""
+          output_location: ""
+          skip_app_build: true
+          skip_api_build: true
+          production_branch: main
+      - name: Show URL
+        env:
+          URL: ${{ steps.publish.outputs.static_web_app_url }}
+        run: |
+          test -n "$URL"
+          echo "### [Mở website trên Azure]($URL)" >> "$GITHUB_STEP_SUMMARY"
+
+  close:
+    name: Close PR preview
+    if: >-
+      vars.AZURE_READY == 'true' && github.event_name == 'pull_request' &&
+      github.event.action == 'closed' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Remove temporary environment
+        uses: Azure/static-web-apps-deploy@4d27395796ac319302594769cfe812bd207490b1 # v1
+        with:
+          azure_static_web_apps_api_token: ${{ secrets[vars.SWA_SECRET_NAME || 'AZURE_STATIC_WEB_APPS_API_TOKEN'] }}
+          action: close

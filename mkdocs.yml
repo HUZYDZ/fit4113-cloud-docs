@@ -1,0 +1,34 @@
+site_name: CloudNote
+site_description: Học phần FIT4113 – Công nghệ điện toán đám mây
+use_directory_urls: false
+strict: true
+theme:
+  name: null
+  custom_dir: theme
+  static_templates: [404.html]
+plugins: []
+hooks: [scripts/indexer.py]
+markdown_extensions: [tables, fenced_code, attr_list, toc]
+validation:
+  links:
+    anchors: warn
+    not_found: warn
+    unrecognized_links: warn
+nav:
+  - Tổng quan: index.md
+  - Nền tảng đám mây:
+      - Điện toán đám mây là gì?: nhap-mon.md
+      - IaaS, PaaS và SaaS: dich-vu.md
+      - Các mô hình triển khai: mo-hinh.md
+      - Vùng và tính sẵn sàng: vung.md
+  - Thực hành Azure:
+      - Tài khoản và ngân sách: tai-khoan.md
+      - Website tĩnh trên Azure: static-web-apps.md
+      - Mạng và bộ nhớ đệm: mang.md
+      - Bảo vệ tài nguyên: bao-mat.md
+  - Xuất bản tự động:
+      - Soạn tài liệu với MkDocs: mkdocs.md
+      - Kiểm tra với GitHub Actions: actions.md
+      - Duyệt bản xem trước: preview.md
+      - Cập nhật và khôi phục: phat-hanh.md
+  - Tự luyện: tu-luyen.md

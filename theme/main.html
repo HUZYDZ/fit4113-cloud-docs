@@ -1,0 +1,62 @@
+{% set groups = nav.items|selectattr('is_section')|list %}
+{% set lessons = groups|map(attribute='children')|sum(start=[]) %}
+{% set quiz = page.url == 'tu-luyen.html' %}
+{% set home = page.is_homepage %}
+{% set symbols = {
+'search':'M17 17l5 5 M19 10.5a8.5 8.5 0 1 1-17 0 8.5 8.5 0 1 1 17 0',
+'moon':'M21 14a9 9 0 0 1-11-11 9.4 9.4 0 1 0 11 11Z',
+'right':'M4 12h16m-6-6 6 6-6 6','back':'M20 12H4m6-6-6 6 6 6','check':'m4 12 5 5L20 6','close':'M5 5l14 14M19 5 5 19',
+'mark':'M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1Z',
+'book':'M12 6c-3-2-6-2-10-2v15c4 0 7 0 10 2 3-2 6-2 10-2V4c-4 0-7 0-10 2Zm0 0v15',
+'layers':'m12 2 10 5-10 5L2 7Zm-10 10 10 5 10-5M2 17l10 5 10-5',
+'cloud':'M6 18a5 5 0 0 1 0-10 7 7 0 0 1 13 2 4 4 0 0 1-1 8Z',
+'git':'M6 3v12m0 0a3 3 0 1 0 .001 0Zm12-6a3 3 0 1 1 .001 0ZM6 15c7 0 12-1 12-6',
+'arrow':'m9 5 7 7-7 7','list':'M8 6h13M8 12h13M8 18h13M3 6h.5M3 12h.5M3 18h.5','menu':'M3 6h18M3 12h18M3 18h18',
+'grad':'m2 9 10-5 10 5-10 5Zm4 2v5q6 5 12 0v-5m4-2v7'
+} %}
+{% macro icon(name) %}<svg aria-hidden="true" class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="{{ symbols[name] }}"/></svg>{% endmacro %}
+{% macro link(item) %}{{ item.url|url }}{% endmacro %}
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ page.title|e }} · {{ config.site_name }}</title>
+<meta name="description" content="{{ config.site_description }}">
+<link rel="icon" href="{{ 'assets/logo.svg'|url }}"><link rel="stylesheet" href="{{ 'assets/main.css'|url }}">
+<script defer src="{{ 'assets/index.js'|url }}"></script><script defer src="{{ 'assets/app.js'|url }}"></script>
+</head>
+<body>
+<a class="skip" href="#main">Bỏ qua điều hướng</a>
+<header><div class="wrap bar">
+<a class="brand" href="{{ link(nav.items[0]) }}"><img width="43" height="39" src="{{ 'assets/logo.svg'|url }}" alt="">CloudNote</a>
+<nav id="mainnav"><a class="{{ 'active' if home }}" href="{{ link(nav.items[0]) }}">Tổng quan</a><a class="{{ 'active' if not home and not quiz }}" href="{{ link(nav.items[0]) }}#bai-hoc">Bài học</a><a class="{{ 'active' if quiz }}" href="{{ link(nav.items[-1]) }}">Tự luyện</a><button id="saved">{{ icon('mark') }}Đã lưu</button></nav>
+<div class="utils"><button id="search" aria-label="Tìm bài học">{{ icon('search') }}<span>Tìm bài học…</span><kbd>Ctrl K</kbd></button><button id="theme" class="plain" aria-label="Đổi giao diện sáng tối">{{ icon('moon') }}</button><button id="menu" class="plain" aria-controls="mainnav" aria-expanded="false" aria-label="Mở điều hướng">{{ icon('menu') }}</button></div>
+</div></header>
+<main id="main">
+{% if home %}
+<section class="intro"><div class="wrap hero">
+<div class="copy"><div class="kicker"><span></span>Học phần FIT4113</div>
+<h1>Điện toán<br><em>đám mây.</em></h1>
+{{ page.content.split('</h1>')[-1]|safe }}
+<div class="actions"><a id="begin" class="btn" href="{{ link(lessons[0]) }}"><span>Bắt đầu học</span>{{ icon('right') }}</a><a class="subbtn" href="#bai-hoc">{{ icon('list') }}Mục lục</a></div></div>
+<div class="art"><img src="{{ 'assets/cloud.svg'|url }}" width="620" height="460" alt="Đám mây kết nối máy chủ, dữ liệu và ứng dụng"></div>
+</div></section>
+<section class="wrap course" id="bai-hoc"><div class="sectionhead"><h2>Lộ trình học tập</h2><span>{{ groups|length }} chương <i></i> {{ lessons|length }} bài học</span></div>
+<div class="cards">{% for group in groups %}<section class="unit u{{loop.index}}"><div class="unithead"><div class="iconbox">{{ icon(['layers','cloud','git'][loop.index0]) }}</div><div><small>Chương 0{{loop.index}}</small><h3>{{ group.title }}</h3></div></div>
+{% for lesson in group.children %}<a class="row" href="{{ link(lesson) }}"><span class="num">{{ '%02d'|format(lessons.index(lesson)+1) }}</span><span>{{ lesson.title }}</span>{{ icon('arrow') }}</a>{% endfor %}</section>{% endfor %}</div>
+<div class="testline">{{ icon('grad') }}<div><strong>Ôn tập cuối học phần</strong><p>Kiểm tra kiến thức qua 8 câu hỏi tình huống.</p></div><a class="subbtn" href="{{ link(nav.items[-1]) }}">Làm bài {{ icon('right') }}</a></div></section>
+{% elif quiz %}<section class="wrap page quiz">{{ page.content }}<div id="quiz"></div><div class="score"><strong id="score" aria-live="polite"></strong><button class="btn" id="reset">Làm lại</button></div></section>
+{% else %}
+{% set number = lessons.index(page)+1 %}
+<div class="wrap read">
+<aside id="chapters"><div class="sidehead">{{icon('book')}} Mục lục học phần</div>{% for group in groups %}<h3>{{ group.title }}</h3>{% for lesson in group.children %}<a class="{{ 'selected' if lesson==page }}" href="{{ link(lesson) }}"><span>{{'%02d'|format(lessons.index(lesson)+1)}}</span>{{ lesson.title }}</a>{% endfor %}{% endfor %}</aside>
+<div class="bodycopy">
+<div class="lessonhead"><span>Bài {{ '%02d'|format(number) }} / {{ lessons|length }}</span><button id="save" data-url="{{ page.url }}" aria-pressed="false">{{ icon('mark') }}<span>Lưu bài</span></button></div>
+<article data-lesson="{{ number }}">{{ page.content }}</article>
+<div class="adjacent"><a class="subbtn" href="{{ link(page.previous_page) }}">{{ icon('back') }}{{ 'Tổng quan' if number==1 else 'Bài trước' }}</a><a class="btn" href="{{ link(page.next_page) }}">{{ 'Tự luyện' if number==lessons|length else 'Bài tiếp' }}{{ icon('right') }}</a></div>
+</div><aside class="toc"><h3>Trong bài này</h3>{% for section in page.toc %}{% for child in section.children %}<a href="{{ child.url }}">{{ child.title }}</a>{% endfor %}{% endfor %}</aside>
+</div>{% endif %}
+</main>
+<footer><div class="wrap"><span>CloudNote &nbsp; / &nbsp; FIT4113</span><a href="https://github.com/HUZYDZ/fit4113-cloud-docs">Mã nguồn trên GitHub {{ icon('right') }}</a></div></footer>
+<dialog id="box" aria-labelledby="box-title"><div class="dialoghead"><h2 id="box-title">Tìm bài học</h2><button class="plain" id="close" aria-label="Đóng">{{ icon('close') }}</button></div><input id="query" type="search" placeholder="Thử “dam may”, “Azure” hoặc “kiểm duyệt”…" aria-label="Nhập từ khóa"><div id="results" aria-live="polite"></div></dialog>
+</body></html>
